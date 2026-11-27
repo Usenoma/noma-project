@@ -7,7 +7,7 @@
 #
 # Idempotent: only ever touches port 3101, never another project's services.
 set -euo pipefail
-cd "$(dirname "$0")/frontend"
+cd "$(dirname "$0")"
 
 BUILD_LOG=/home/ubuntu/noma-frontend-build.log
 RUN_LOG=/home/ubuntu/noma-frontend.log
