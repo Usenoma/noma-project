@@ -7,6 +7,7 @@ import { FigureBox } from "@/components/FigureBox";
 import { RewardsCard } from "@/components/RewardsCard";
 import { CategoryIndex } from "@/components/CategoryIndex";
 import { FeatureCarousel } from "@/components/FeatureCarousel";
+import { ContractChip } from "@/components/ContractChip";
 import { NOMA_BUY_URL, NOMA_TOKEN_ADDRESS } from "@/lib/abi";
 
 const FEATURE_ART = [
@@ -109,19 +110,7 @@ export default function Home() {
               </div>
 
               {NOMA_TOKEN_ADDRESS ? (
-                <a
-                  href={NOMA_BUY_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hero-rise delay-5 mt-6 inline-flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-1 border border-line-strong bg-black/40 px-3 py-2 font-mono text-[0.62rem] tracking-[0.1em] text-ink-dim uppercase backdrop-blur-sm transition-colors hover:border-accent hover:text-accent"
-                  title="buy $NOMA on Pons"
-                >
-                  <span className="text-ink-dim">$NOMA</span>
-                  <span className="tnum normal-case tracking-normal break-all text-ink">
-                    {NOMA_TOKEN_ADDRESS}
-                  </span>
-                  <span aria-hidden>↗</span>
-                </a>
+                <ContractChip address={NOMA_TOKEN_ADDRESS} href={NOMA_BUY_URL} />
               ) : null}
             </div>
 
