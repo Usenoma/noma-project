@@ -8,6 +8,39 @@ export function usd(value: string | number | null | undefined, opts?: { decimals
   return `$${n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 }
 
+/**
+ * Price with real precision: tiny values keep five significant digits and use a
+ * subscript zero count ($0.0₅997) rather than collapsing to "$0.00".
+ */
+export function usdPrice(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  if (value === 0) return "$0.00";
+  if (value >= 0.01) {
+    return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  }
+  const [mantissa, exponent] = value.toExponential(4).split("e");
+  const zeros = Math.abs(Number(exponent)) - 1;
+  if (zeros < 4) {
+    return `$${value.toFixed(Math.min(zeros + 5, 12))}`;
+  }
+  const subscripts = "₀₁₂₃₄₅₆₇₈₉";
+  const sub = String(zeros)
+    .split("")
+    .map((d) => subscripts[Number(d)])
+    .join("");
+  const digits = mantissa.replace("-", "").replace(".", "");
+  return `$0.0${sub}${digits}`;
+}
+
+/** Compact money for large figures: $9.5K, $1.2M. */
+export function usdCompact(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
+  if (abs >= 10_000) return `$${(value / 1_000).toFixed(1)}K`;
+  return `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+}
+
 /** Trim a raw token-amount string (e.g. "19.440000") to a sane display. */
 export function amount(value: string | null | undefined, maxDecimals = 6): string {
   if (!value) return "—";

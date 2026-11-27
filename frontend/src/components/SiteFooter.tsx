@@ -9,6 +9,7 @@ const CONTRACTS: { label: string; address: string; href?: string }[] = [
 
 const EXPLORE = [
   { href: "/market", label: "Market" },
+  { href: "/token", label: "$NOMA" },
   { href: "/rewards", label: "Rewards" },
   { href: "/docs", label: "Docs" },
   { href: "/agent", label: "Agent" },

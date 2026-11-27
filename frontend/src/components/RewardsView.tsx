@@ -1,6 +1,7 @@
 "use client";
 
 import useSWR from "swr";
+import Link from "next/link";
 import {
   getMethodology,
   getRewardsCurrent,
@@ -44,6 +45,12 @@ export function RewardsView() {
           Buy $NOMA on Pons
           <span aria-hidden className="ml-2 font-mono text-[0.7rem]">↗</span>
         </a>
+        <Link
+          href="/token"
+          className="mt-3 ml-3 inline-flex min-h-11 items-center font-mono text-[0.66rem] tracking-[0.16em] text-accent uppercase hover:underline"
+        >
+          token page →
+        </Link>
       </div>
 
       {/* Live stats */}

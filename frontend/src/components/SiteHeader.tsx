@@ -10,6 +10,7 @@ import { WalletButton } from "./WalletButton";
 const NAV = [
   { href: "/market", label: "Market" },
   { href: "/orders", label: "Orders" },
+  { href: "/token", label: "$NOMA" },
   { href: "/rewards", label: "Rewards" },
   { href: "/lookup", label: "Lookup" },
   { href: "/agent", label: "Agent" },
