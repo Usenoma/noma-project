@@ -2,68 +2,50 @@
 
 **Give AI power. Not your privacy.**
 
-NOMA is a privacy-first commerce layer on Robinhood Chain: buy digital services with crypto
-(eSIM, VPS, AI credits, gift cards), delegate research and tasks to an AI agent under explicit
-privacy rules, and keep control of identity, data and permissions. No accounts — an order key or
-a wallet signature is the credential.
+NOMA is a privacy-first commerce layer on Robinhood Chain. It lets you buy real digital
+services with crypto — eSIM data plans, VPS, AI credits, gift cards — and delegate research or
+tasks to an AI agent that works under explicit privacy rules you set.
 
-## Repository layout
+No accounts, no email signups, no profiles. An order key or a wallet signature is your
+credential, and everything you buy stays tied to that key.
 
-| Path | What |
-|---|---|
-| `architecture.md` | Launch scope, system overview, flows |
-| `backend.md` | Backend design, data model, endpoints, config, changelog (of record for features) |
-| `frontend.md` | Design language, information architecture, pages, gated features, deployment notes |
-| `backend/` | Fastify + TypeScript API, BullMQ workers, migrations, integration tests |
-| `frontend/` | Next.js 16 App Router site (Tailwind v4, wagmi/viem) |
-| `contracts/` | Foundry contracts: `NomaStaking`, deployment scripts, security review |
-| `backend/deploy/` | Production image/compose, host runner scripts, backup + uptime monitoring |
+## What you can do
 
-## Quick start (local)
+**Buy digital services with crypto.** Browse the marketplace, pay wallet-to-wallet straight from
+your own wallet, and receive the delivered product in your order vault. NOMA never custodies
+funds and never holds your keys.
 
-Prerequisites: Node 22+, Docker (Postgres + Redis), npm.
+**Get AI credits without an account.** Buy a NOMA key and use it as an OpenAI-compatible
+endpoint — your key carries its own spending limit and expiry, and you keep it out of any
+provider dashboard.
 
-```bash
-# backend
-cd backend
-cp .env.example .env                  # fill DATABASE_URL/REDIS_URL/ENCRYPTION_KEY/ADMIN_TOKEN
-docker compose up -d postgres redis   # local infra
-npm install
-npm run migrate
-npm run dev:api                       # API on :3000
-npm run dev:workers                   # background jobs
+**Hand research to the Ghost Agent.** It browses the open web for you, stores only synthetic
+aliases instead of your real details, and asks permission before touching anything that matters.
+Every session produces a receipt of exactly what was shared and what was discarded.
 
-# frontend
-cd ../frontend
-npm install
-npm run dev                           # site on :3101, proxies /api to the backend
-```
+**Pay for agent work with limits.** Ghost Payment budgets each task and confirms every purchase
+with you before it happens — the agent can only buy inside NOMA's catalog.
 
-Tests: `cd backend && npm test` (unit, no infra) and `npm run test:integration`
-(needs Docker + anvil; runs against a throwaway database).
+**Earn through the reward layer.** Staking, lookups and collection endpoints activate once
+`$NOMA` is live on-chain.
 
-## Features
+## How payments work
 
-**Live:** market/catalog, checkout with wallet-or-key payment (wallet-to-wallet, no custody),
-order vault, AI gateway (NOMA keys proxying OpenRouter with a reserve/settle ledger), shopping
-agent, Ghost Agent (privacy-first web research, zero-trust permissions, Ghost Receipt, budgeted
-Ghost Payment with per-purchase confirmation), reward engine / lookup / collection endpoints
-(populate once `$NOMA` + `NomaStaking` exist on-chain).
+You pay from your own wallet to a fixed receiving address, and the unique amount identifies your
+order. No deposit addresses to manage, no custodial balance to trust, no refund pipeline holding
+your money — if something goes wrong, funds sit at the payment address until an operator
+resolves it.
 
-**Gated post-launch (flags off by default):** Ghost Checkout, Digital Capsules, Exposure Receipt,
-Subscription Guardian. See `frontend.md §11` for the gating rules.
+## Built for privacy by default
 
-## Deployment
+- Real personal data is never stored: agent profiles contain synthetic aliases only, and approved
+  real values are logged as shared (field only) and immediately discarded.
+- Order keys and vault keys are hashed at rest and redacted from logs.
+- Page fetching is SSRF-guarded, and the agent cannot buy outside the catalog.
 
-Production runs on the build server as a host process behind a shared Caddy edge
-(`https://usenoma.org`). See `frontend.md §10` and `backend/deploy/README.md`; host-level backup
-and uptime scripts live in `backend/deploy/` and run from the server crontab.
+## Where to find it
 
-## Security
+Live at **[usenoma.org](https://usenoma.org)**.
 
-- Real PII is never stored by the Ghost Agent: profiles hold synthetic aliases only; approved
-  real values are logged as shared (field only) and discarded.
-- The API binds `HOST=127.0.0.1` on public servers (the frontend proxies `/api` over localhost).
-- Ghost vault keys and order keys are hashed at rest and redacted from logs.
-- Page fetches are SSRF-guarded on every redirect hop; the agent cannot buy outside NOMA's
-  catalog and every purchase needs explicit user confirmation.
+A separate set of capabilities — Ghost Checkout, Digital Capsules, Exposure Receipt and
+Subscription Guardian — is built and waiting behind feature flags for a later launch.
