@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NOMA_BUY_URL, NOMA_TOKEN_ADDRESS } from "@/lib/abi";
 
 export const metadata: Metadata = {
   title: "Docs",
@@ -17,7 +18,8 @@ const SECTIONS = [
   { id: "agent", n: "07", title: "The agent" },
   { id: "privacy", n: "08", title: "Privacy" },
   { id: "faq", n: "09", title: "FAQ" },
-  { id: "ai", n: "10", title: "AI gateway" },
+  { id: "token", n: "10", title: "$NOMA token" },
+  { id: "ai", n: "11", title: "AI gateway" },
 ];
 
 const AI_BASE = process.env.NEXT_PUBLIC_AI_BASE_URL ?? "http://<noma-host>/api/ai/v1";
@@ -219,7 +221,7 @@ export default function DocsPage() {
               ["What if the supplier fails?", "The order is refunded automatically to the payer address."],
               ["Which assets can I pay with?", "USDG or ETH on Robinhood Chain. USDG is pegged at $1."],
               ["Is the reward engine live?", "Not yet. $NOMA trades on Pons, but rewards activate once NomaStaking is deployed."],
-              ["Where are the contract addresses?", "In the footer, with a direct link to buy $NOMA on Pons."],
+              ["Where are the contract addresses?", "In §10 below and in the footer, with a direct link to buy $NOMA on Pons."],
             ].map(([q, a]) => (
               <div key={q} className="border border-line bg-bg-raised p-4">
                 <dt className="text-sm text-ink">{q}</dt>
@@ -229,8 +231,60 @@ export default function DocsPage() {
           </dl>
         </section>
 
+        <section id="token" className="scroll-mt-24">
+          <div className="rule-label">§10 — $noma token</div>
+          <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em]">The $NOMA token</h2>
+          <p className="mt-3 text-sm text-ink-dim">
+            $NOMA is the reward token, not a currency for the market — products are still paid in USDG
+            or ETH. It trades on Pons on Robinhood Chain, and the 1% creator tax on every trade is what
+            funds the weekly ZEC and Stock of the Week rewards for stakers.
+          </p>
+
+          <div className="mt-4 border border-line bg-bg-raised p-4 font-mono text-sm">
+            <div className="flex flex-wrap justify-between gap-x-6 gap-y-1">
+              <span className="text-ink-dim">contract</span>
+              <span className="tnum min-w-0 break-all text-right">
+                {NOMA_TOKEN_ADDRESS || "not configured"}
+              </span>
+            </div>
+            <div className="mt-1 flex flex-wrap justify-between gap-x-6 gap-y-1">
+              <span className="text-ink-dim">chain</span>
+              <span className="text-right">Robinhood Chain · 4663</span>
+            </div>
+            <div className="mt-1 flex flex-wrap justify-between gap-x-6 gap-y-1">
+              <span className="text-ink-dim">decimals</span>
+              <span>18</span>
+            </div>
+            <div className="mt-1 flex flex-wrap justify-between gap-x-6 gap-y-1">
+              <span className="text-ink-dim">supply</span>
+              <span>1,000,000,000</span>
+            </div>
+            <div className="mt-1 flex flex-wrap justify-between gap-x-6 gap-y-1">
+              <span className="text-ink-dim">trade</span>
+              <a
+                href={NOMA_BUY_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="text-accent hover:underline"
+              >
+                Pons launchpad ↗
+              </a>
+            </div>
+          </div>
+
+          <p className="mt-3 text-sm text-ink-dim">
+            Verify the address before you trade: it is the only $NOMA contract NOMA operates. Anything
+            else using the name is not ours.
+          </p>
+
+          <p className="mt-3 text-sm text-ink-dim">
+            Holding $NOMA earns nothing on its own. Rewards go to staked $NOMA once NomaStaking is
+            deployed — the token is live, staking is not yet.
+          </p>
+        </section>
+
         <section id="ai" className="scroll-mt-24">
-          <div className="rule-label">§10 — ai gateway</div>
+          <div className="rule-label">§11 — ai gateway</div>
           <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em]">AI gateway</h2>
           <p className="mt-3 text-sm text-ink-dim">
             AI credits are sold as a NOMA API key, not an OpenRouter key. The OpenRouter key stays on
