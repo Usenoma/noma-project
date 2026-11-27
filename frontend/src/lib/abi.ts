@@ -41,3 +41,8 @@ export const NOMA_TOKEN_ADDRESS = process.env.NEXT_PUBLIC_NOMA_TOKEN_ADDRESS ?? 
 /** Canonical USDG on Robinhood Chain (6 decimals). Override with NEXT_PUBLIC_USDG_ADDRESS. */
 export const USDG_ADDRESS = (process.env.NEXT_PUBLIC_USDG_ADDRESS ??
   "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168") as `0x${string}`;
+
+/** Pons launchpad page for $NOMA — where the token is bought and sold. */
+export const NOMA_BUY_URL = NOMA_TOKEN_ADDRESS
+  ? `https://ponsfamily.com/launchpad/${NOMA_TOKEN_ADDRESS}`
+  : "https://ponsfamily.com";

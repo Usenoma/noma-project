@@ -8,6 +8,7 @@ import {
   getRewardsTransactions,
 } from "@/lib/api";
 import { amount, dateOnly, dateTime, fromRaw, relativeTime, secondsToDays, usd } from "@/lib/format";
+import { NOMA_BUY_URL } from "@/lib/abi";
 import { Countdown } from "./Countdown";
 import { SectionHead } from "./SectionHead";
 import { Stat } from "./Stat";
@@ -34,6 +35,15 @@ export function RewardsView() {
         <p className="mt-3 max-w-xl text-base text-ink-dim">
           Every number below is indexed from on-chain data. Nothing is simulated.
         </p>
+        <a
+          href={NOMA_BUY_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="btn mt-6"
+        >
+          Buy $NOMA on Pons
+          <span aria-hidden className="ml-2 font-mono text-[0.7rem]">↗</span>
+        </a>
       </div>
 
       {/* Live stats */}

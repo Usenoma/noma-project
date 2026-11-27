@@ -221,7 +221,7 @@ export default function Home() {
                 The reward engine. <span className="accent-italic">Paid in ZEC and stock.</span>
               </>
             }
-            lead="A 1% creator tax on every $NOMA trade is split 50/50 into ZEC and the Stock of the Week, then streamed to stakers over seven days. The token is not live yet."
+            lead="A 1% creator tax on every $NOMA trade is split 50/50 into ZEC and the Stock of the Week, then streamed to stakers over seven days."
             link={{ href: "/rewards", label: "live numbers" }}
           />
           <RewardsCard />

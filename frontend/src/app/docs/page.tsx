@@ -80,7 +80,7 @@ export default function DocsPage() {
           <ul className="mt-3 flex flex-col gap-1 font-mono text-sm text-ink-dim">
             <li>· eSIM · AI credits · VPS · gift cards</li>
             <li>· payments are wallet-to-wallet; the platform never holds your funds</li>
-            <li>· staked $NOMA earns the weekly rewards (once the token is live)</li>
+            <li>· staked $NOMA earns the weekly rewards once NomaStaking is deployed</li>
           </ul>
         </section>
 
@@ -186,7 +186,7 @@ export default function DocsPage() {
             <li>· only staked $NOMA earns</li>
             <li>· unstaking stops earning immediately; withdraw after a 7-day cooldown</li>
             <li>· rewards stream over 7 days and never expire; claim anytime with claimAll</li>
-            <li>· staking and the reward engine activate when the token launches</li>
+            <li>· staking activates when NomaStaking is deployed</li>
           </ul>
         </section>
 
@@ -218,8 +218,8 @@ export default function DocsPage() {
               ["What if I lose the order key?", "The order cannot be recovered. If you paid from a connected wallet, it stays in your order index."],
               ["What if the supplier fails?", "The order is refunded automatically to the payer address."],
               ["Which assets can I pay with?", "USDG or ETH on Robinhood Chain. USDG is pegged at $1."],
-              ["Is the reward engine live?", "Not yet. It activates when $NOMA launches and staking is deployed."],
-              ["Where are the contract addresses?", "In the footer, once they exist. Nothing is deployed until launch."],
+              ["Is the reward engine live?", "Not yet. $NOMA trades on Pons, but rewards activate once NomaStaking is deployed."],
+              ["Where are the contract addresses?", "In the footer, with a direct link to buy $NOMA on Pons."],
             ].map(([q, a]) => (
               <div key={q} className="border border-line bg-bg-raised p-4">
                 <dt className="text-sm text-ink">{q}</dt>

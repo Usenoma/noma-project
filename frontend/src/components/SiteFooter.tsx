@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { NOMA_BUY_URL, NOMA_TOKEN_ADDRESS } from "@/lib/abi";
 
-const CONTRACTS: { label: string; address: string }[] = [
-  { label: "$NOMA", address: process.env.NEXT_PUBLIC_NOMA_TOKEN_ADDRESS ?? "" },
+const CONTRACTS: { label: string; address: string; href?: string }[] = [
+  { label: "$NOMA", address: NOMA_TOKEN_ADDRESS, href: NOMA_BUY_URL },
   { label: "NomaStaking", address: process.env.NEXT_PUBLIC_NOMA_STAKING_ADDRESS ?? "" },
   { label: "Reward Safe", address: process.env.NEXT_PUBLIC_SAFE_ADDRESS ?? "" },
 ].filter((c) => c.address);
@@ -152,9 +153,30 @@ export function SiteFooter() {
           <div className="mt-12 border-t border-line pt-5">
             {CONTRACTS.map((c) => (
               <div key={c.label} className="tnum font-mono text-[0.66rem] text-ink-dim">
-                {c.label}: <span className="text-ink">{c.address}</span>
+                {c.label}:{" "}
+                {c.href ? (
+                  <a
+                    href={c.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-ink underline decoration-line-strong underline-offset-2 transition-colors hover:text-accent hover:decoration-accent"
+                    title="buy $NOMA on Pons"
+                  >
+                    {c.address}
+                  </a>
+                ) : (
+                  <span className="text-ink">{c.address}</span>
+                )}
               </div>
             ))}
+            <a
+              href={NOMA_BUY_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex min-h-11 items-center font-mono text-[0.66rem] tracking-[0.16em] text-accent uppercase hover:underline"
+            >
+              buy $NOMA on Pons ↗
+            </a>
           </div>
         ) : null}
 
