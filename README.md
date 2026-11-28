@@ -47,5 +47,14 @@ resolves it.
 
 Live at **[usenoma.org](https://usenoma.org)**.
 
+## Security
+
+- The staking contract `NomaStaking` has an internal security review (Slither, manual review,
+  24 Foundry tests incl. fuzzing) — see [SECURITY.md](SECURITY.md) and the
+  [full review](contracts/SECURITY_REVIEW.md). It is not yet independently audited.
+- The `$NOMA` token is a fixed-supply ERC-20 deployed through the Pons launchpad factory; its
+  2.25% creator tax funds the weekly reward stream and can only be claimed by the Reward Engine
+  Safe.
+
 A separate set of capabilities — Ghost Checkout, Digital Capsules, Exposure Receipt and
 Subscription Guardian — is built and waiting behind feature flags for a later launch.
