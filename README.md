@@ -47,6 +47,12 @@ resolves it.
 
 Live at **[usenoma.org](https://usenoma.org)**.
 
+## About this repository
+
+The public commit timeline begins on 2026-11-06, the day the GitHub account was created. The
+project itself was built over the preceding weeks and was imported into this repository on that
+date, which is why the earliest commits carry that timestamp.
+
 ## Security
 
 - The staking contract `NomaStaking` has an internal security review (Slither, manual review,
