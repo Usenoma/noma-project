@@ -126,7 +126,7 @@ export function RewardsView() {
         <SectionHead num="02" title="The mechanism" />
         <ol className="flex flex-col gap-0 border border-line">
           {[
-            ["trades", "every $NOMA buy/sell on Pons pays a 1% creator tax in the quote asset"],
+            ["trades", "every $NOMA buy/sell on Pons pays a 2.25% creator tax in the quote asset"],
             ["escrow", "fees accrue in the Pons Fee Escrow, claimable by the Reward Engine Safe"],
             ["claim", "the Safe claims the escrow at cycle end — proposed by the backend, signed by the owners"],
             ["50 / 50", "half swapped to ZEC, half to the Stock of the Week"],

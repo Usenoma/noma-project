@@ -58,7 +58,7 @@ const STEPS = [
 
 const CYCLE = [
   ["trades", "every $NOMA buy/sell on Pons"],
-  ["1% creator tax", "quote asset, never $NOMA"],
+  ["2.25% creator tax", "quote asset, never $NOMA"],
   ["fee escrow", "claimed by the Reward Engine Safe"],
   ["50 / 50", "ZEC · stock of the week"],
   ["notifyReward", "streamed to stakers over 7 days"],
@@ -227,7 +227,7 @@ export default function Home() {
                 The reward engine. <span className="accent-italic">Paid in ZEC and stock.</span>
               </>
             }
-            lead="A 1% creator tax on every $NOMA trade is split 50/50 into ZEC and the Stock of the Week, then streamed to stakers over seven days."
+            lead="A 2.25% creator tax on every $NOMA trade is split 50/50 into ZEC and the Stock of the Week, then streamed to stakers over seven days."
             link={{ href: "/rewards", label: "live numbers" }}
           />
           <RewardsCard />

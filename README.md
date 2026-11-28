@@ -43,6 +43,14 @@ resolves it.
 - Order keys and vault keys are hashed at rest and redacted from logs.
 - Page fetching is SSRF-guarded, and the agent cannot buy outside the catalog.
 
+## Status
+
+Live today: the market (eSIM, AI credits, VPN, proxy, VPS, gift cards), wallet-to-wallet
+checkout, order vault, the shopping agent, the Ghost Agent, and the live reward engine
+(real on-chain numbers). `$NOMA` trades on Pons with a 2.25% creator tax.
+
+Coming next: NomaStaking deployment and the staking UI. See `ROADMAP.md` for the two-week plan.
+
 ## Where to find it
 
 Live at **[usenoma.org](https://usenoma.org)**.

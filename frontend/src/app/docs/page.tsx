@@ -180,7 +180,7 @@ export default function DocsPage() {
           <div className="rule-label">§06 — rewards</div>
           <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em]">Rewards &amp; staking</h2>
           <p className="mt-3 text-sm text-ink-dim">
-            $NOMA trades on Pons with a 1% creator tax. At cycle end the Reward Engine Safe claims the
+            $NOMA trades on Pons with a 2.25% creator tax. At cycle end the Reward Engine Safe claims the
             fees, swaps them 50/50 into ZEC and the Stock of the Week, and streams both into
             NomaStaking over 7 days.
           </p>
@@ -236,7 +236,7 @@ export default function DocsPage() {
           <h2 className="mt-4 text-3xl font-medium tracking-[-0.04em]">The $NOMA token</h2>
           <p className="mt-3 text-sm text-ink-dim">
             $NOMA is the reward token, not a currency for the market — products are still paid in USDG
-            or ETH. It trades on Pons on Robinhood Chain, and the 1% creator tax on every trade is what
+            or ETH. It trades on Pons on Robinhood Chain, and the 2.25% creator tax on every trade is what
             funds the weekly ZEC and Stock of the Week rewards for stakers.
           </p>
 

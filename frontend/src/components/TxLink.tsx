@@ -1,8 +1,8 @@
 import { truncateMiddle } from "@/lib/format";
 
-// Links to the chain explorer. Explorer base is configurable; Robinhood Chain
-// explorer URL goes here once known.
-const EXPLORER = process.env.NEXT_PUBLIC_EXPLORER_URL ?? "";
+// Links to the chain explorer. Robinhood Chain's official explorer is Blockscout.
+const EXPLORER =
+  process.env.NEXT_PUBLIC_EXPLORER_URL ?? "https://robinhoodchain.blockscout.com";
 
 export function TxLink({ hash, confirmations }: { hash: string; confirmations?: number }) {
   const label = truncateMiddle(hash, 10, 8);
