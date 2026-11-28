@@ -72,7 +72,7 @@ export default async function TokenPage() {
             <SectionHead
               num="01"
               title="Launch progress"
-              lead={`$NOMA is still on its Pons bonding curve. Once it reaches the target the pool graduates and trading moves to the open market.`}
+              lead="NOMA is still on its Pons bonding curve. Once it reaches the target the pool graduates and trading moves to the open market."
             />
             <div className="border border-line bg-bg-raised p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
