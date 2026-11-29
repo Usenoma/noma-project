@@ -63,7 +63,14 @@ const MIN_COST_RATIO = 0.5;
 const MAX_COST_RATIO = 1.5;
 const MAX_COST_USD = 5_000;
 
-const isTopUp = (p: BrProduct) => p.recipient_type === "phone_number" || (p.categories ?? []).includes("refill");
+/**
+ * Mobile top-ups and game credits deliver into an account (phone number / player id) rather than
+ * a code, and their purchase requires a recipient parameter we do not collect. Skip them in the
+ * catalog instead of selling products whose fulfillment would fail.
+ */
+const PARAM_REQUIRED_CATEGORIES = new Set(["refill", "game-top-ups", "games"]);
+const isTopUp = (p: BrProduct) =>
+  p.recipient_type === "phone_number" || (p.categories ?? []).some((c) => PARAM_REQUIRED_CATEGORIES.has(c));
 
 export interface BitrefillOptions {
   /** ISO alpha-2 list; "XI" = international. Keeps catalog sync inside the 1000/h product quota. */

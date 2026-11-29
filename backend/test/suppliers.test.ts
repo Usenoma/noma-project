@@ -231,4 +231,25 @@ describe("supplier webhooks", () => {
     await createBitrefillAdapter("key", { ...opts, webhookUrl: (id) => `https://api.example.com/hook?order=${id}` }).purchase("prod|pkg", {}, ORDER);
     expect(calls[1]!.body).toMatchObject({ auto_pay: false, webhook_url: `https://api.example.com/hook?order=${ORDER}` });
   });
+
+  it("Bitrefill: game top-ups and refills are skipped (they need a recipient param)", async () => {
+    const page = {
+      data: [
+        { id: "game", name: "Farlight 84 Diamonds International", country_code: "XI", currency: "USD", in_stock: true, recipient_type: "account", categories: ["games", "game-top-ups"], packages: [{ id: "game<&>5 Diamantes", value: "5 Diamantes", price: 0.06 }] },
+        { id: "refill", name: "Mobile Refill", country_code: "US", currency: "USD", in_stock: true, recipient_type: "phone_number", categories: ["refill"], packages: [{ id: "refill<&>5", value: "5", price: 5 }] },
+        { id: "card", name: "Store Card", country_code: "US", currency: "USD", in_stock: true, categories: ["shopping"], packages: [{ id: "card<&>5", value: "5", price: 4.9 }] },
+      ],
+      meta: {},
+    };
+    const rates = fakeFetch([
+      on("GET", /\/accounts\/balance$/, () => [200, { data: { currency: "USD", balance: 1000 } }]),
+      on("GET", /\/products/, () => [200, page]),
+    ]);
+    const products = await createBitrefillAdapter("key", { countries: ["US"], includeTestProducts: false }).syncCatalog();
+    const skus = products.map((p) => p.supplierSku);
+    expect(skus).not.toContain("game|game<&>5 Diamantes");
+    expect(skus).not.toContain("refill|refill<&>5");
+    expect(skus).toContain("card|card<&>5");
+    void rates;
+  });
 });
