@@ -68,6 +68,46 @@ export async function recordSubscription(input: {
   renewalAt?: Date | null;
   priceUsd?: string | null;
 }): Promise<void> {
+  const owner = input.owner.toLowerCase();
+  const service = input.service;
+
+  // Renewal detection (v1, rule-based): a repeat purchase of the same service by the same owner
+  // extends the existing record instead of creating a duplicate, and logs the price change when
+  // the renewal price differs from the previous cycle.
+  const { rows: existing } = await db.query<{ id: string; price_usd: string | null; renewal_at: string | null }>(
+    `SELECT id, price_usd, renewal_at FROM subscriptions
+     WHERE owner = $1 AND service = $2 AND status = 'active'
+     ORDER BY created_at DESC LIMIT 1`,
+    [owner, service],
+  );
+  const prev = existing[0];
+
+  if (prev) {
+    // Known active subscription: a repeat purchase is a renewal — extend the existing row instead
+    // of creating a duplicate, and record the price change when it differs.
+    await db.query(
+      "UPDATE subscriptions SET renewal_at = $2, price_usd = $3, status = 'active' WHERE id = $1",
+      [prev.id, input.renewalAt ?? prev.renewal_at, input.priceUsd ?? prev.price_usd],
+    );
+    const data: Record<string, unknown> = {
+      order_id: input.orderId ?? null,
+      renewed_at: new Date().toISOString(),
+    };
+    if (prev.price_usd != null && input.priceUsd != null && Number(prev.price_usd) !== Number(input.priceUsd)) {
+      data.price_before = prev.price_usd;
+      data.price_after = input.priceUsd;
+      await db.query(
+        "INSERT INTO subscription_events (subscription_id, kind, data) VALUES ($1, 'price_change', $2)",
+        [prev.id, JSON.stringify(data)],
+      );
+    }
+    await db.query(
+      "INSERT INTO subscription_events (subscription_id, kind, data) VALUES ($1, 'renewal', $2)",
+      [prev.id, JSON.stringify(data)],
+    );
+    return;
+  }
+
   await db.query(
     `INSERT INTO subscriptions (owner, service, supplier_id, order_id, renewal_at, price_usd)
      VALUES ($1, $2, $3, $4, $5, $6)
@@ -75,8 +115,8 @@ export async function recordSubscription(input: {
      DO UPDATE SET service = EXCLUDED.service, supplier_id = EXCLUDED.supplier_id,
                    renewal_at = EXCLUDED.renewal_at, price_usd = EXCLUDED.price_usd`,
     [
-      input.owner.toLowerCase(),
-      input.service,
+      owner,
+      service,
       input.supplierId ?? null,
       input.orderId ?? null,
       input.renewalAt ?? null,

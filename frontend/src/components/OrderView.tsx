@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
-import { ApiError, createPaymentClaim, getOrder, revokeAiKey, rotateAiKey } from "@/lib/api";
+import { ApiError, createPaymentClaim, getOrder, revokeAiKey, revokeAlias, rotateAiKey } from "@/lib/api";
 import { dateTime, fromRaw, usd } from "@/lib/format";
 import { readOrderKey, recallOrder, writeOrderKey } from "@/lib/orderKey";
 import { getWalletSession } from "@/lib/walletSession";
@@ -11,6 +11,7 @@ import type { OrderView as OrderViewData } from "@/lib/types";
 import { DeliverablePanel } from "./DeliverablePanel";
 import { EmptyState } from "./EmptyState";
 import { InvoicePanel } from "./InvoicePanel";
+import { PrivacyReceipt } from "./PrivacyReceipt";
 import { StateWord } from "./StateWord";
 import { Stepper } from "./Stepper";
 import { TxLink } from "./TxLink";
@@ -123,6 +124,46 @@ export function OrderView({
         <div className="flex items-baseline justify-between border border-line bg-bg-raised px-4 py-3">
           <span className="text-sm text-ink-dim">payment tx</span>
           <TxLink hash={order.invoice.tx_hash} confirmations={order.invoice.confirmations} />
+        </div>
+      ) : null}
+
+      {/* Post-payment half of the Exposure Receipt: what the order actually shared, stamped. */}
+      <PrivacyReceipt
+        category={order.category}
+        createdAt={order.created_at}
+        requiredFields={order.required_fields}
+        values={order.customer_fields}
+      />
+
+      {/* Ghost Checkout: the aliases this order sent to the supplier, revocable by the buyer. */}
+      {order.aliases.length > 0 ? (
+        <div className="border border-line p-4">
+          <div className="mb-2 font-mono text-[0.7rem] tracking-widest text-ink-dim uppercase">
+            supplier saw (aliases)
+          </div>
+          <div className="flex flex-col gap-1 font-mono text-sm">
+            {order.aliases.map((a) => (
+              <div key={a.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="text-ink-dim">{a.field}</span>
+                <span className="tnum break-all text-right">{a.value}</span>
+                {a.revoked_at ? (
+                  <span className="text-ink-dim">retired</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!orderKey) return;
+                      await revokeAlias(a.id, order.id, orderKey);
+                      void refresh();
+                    }}
+                    className="font-mono text-[0.7rem] tracking-widest text-ink-dim uppercase transition-colors hover:text-accent"
+                  >
+                    retire →
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       ) : null}
 

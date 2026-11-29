@@ -1,7 +1,9 @@
+import { randomBytes } from "node:crypto";
 import { db, tx, type Queryable } from "../../db/pool.js";
 import { decryptJson, encryptJson, generateOrderKey, hashOrderKey, verifyOrderKey } from "../../lib/crypto.js";
 import { badRequest, HttpError, notFound, unauthorized } from "../../lib/errors.js";
 import { encryptionKey } from "../../lib/keys.js";
+import { aliasValues, type AliasPreview } from "../identity/service.js";
 import type { RequiredField } from "../../suppliers/types.js";
 import { getProduct } from "../catalog/service.js";
 import { createInvoice, type Invoice } from "../payments/invoices.js";
@@ -13,6 +15,7 @@ export interface CreateOrderInput {
   fields: Record<string, string>;
   payAsset: PayAsset;
   wallet?: string;
+  aliased?: boolean;
 }
 
 /** Only the fields the product requires are accepted and stored. */
@@ -32,10 +35,19 @@ export function pickRequiredFields(required: RequiredField[], fields: Record<str
   return out;
 }
 
-export async function createOrder(input: CreateOrderInput): Promise<{ orderId: string; orderKey: string; invoice: Invoice }> {
+export async function createOrder(
+  input: CreateOrderInput,
+): Promise<{ orderId: string; orderKey: string; invoice: Invoice; aliases: AliasPreview[] }> {
   const product = await getProduct(input.productId);
   if (!product) throw notFound("product");
   const fields = pickRequiredFields(product.required_fields, input.fields);
+
+  // Ghost Checkout enforcement (gated server-side): aliasing happens here, not in the browser, so a
+  // non-browser client cannot bypass it. Non-delivery fields are replaced with per-order aliases and
+  // the supplier only ever sees the aliased values.
+  const ghostEnabled = process.env.FEATURE_GHOST_CHECKOUT === "1";
+  if (input.aliased && !ghostEnabled) throw badRequest("ghost checkout is not enabled");
+  const sent = input.aliased ? aliasValues(product.required_fields, fields, randomBytes(3).toString("hex")) : null;
 
   // Do not take money for an order the supplier's current balance cannot cover. The balance is
   // refreshed every 5 minutes; a race is still possible and is handled by the refund path.
@@ -51,6 +63,7 @@ export async function createOrder(input: CreateOrderInput): Promise<{ orderId: s
   }
 
   const orderKey = generateOrderKey();
+  const storedFields = sent?.fields ?? fields;
 
   return tx(async (client) => {
     const { rows } = await client.query<{ id: string }>(
@@ -60,13 +73,22 @@ export async function createOrder(input: CreateOrderInput): Promise<{ orderId: s
         product.id,
         hashOrderKey(orderKey),
         input.wallet?.toLowerCase() ?? null,
-        Object.keys(fields).length ? encryptJson(fields, encryptionKey) : null,
+        Object.keys(storedFields).length ? encryptJson(storedFields, encryptionKey) : null,
         product.price_usd,
       ],
     );
     const orderId = rows[0]!.id;
+    if (sent) {
+      for (const a of sent.aliases) {
+        if (!a.aliased) continue;
+        await client.query(
+          "INSERT INTO aliases (order_id, supplier_id, field, value) VALUES ($1, $2, $3, $4)",
+          [orderId, product.supplier_id, a.field, a.sent],
+        );
+      }
+    }
     const invoice = await createInvoice(client, orderId, Number(product.price_usd), input.payAsset);
-    return { orderId, orderKey, invoice };
+    return { orderId, orderKey, invoice, aliases: sent?.aliases ?? [] };
   });
 }
 
@@ -89,18 +111,21 @@ interface OrderRow {
   status: OrderStatus;
   created_at: Date;
   has_deliverable: boolean;
+  category: string;
+  customer_fields: string | null;
+  required_fields: RequiredField[];
 }
 
 const ORDER_SELECT = `
   SELECT o.id, o.product_id, p.title, o.order_key_hash, o.wallet_address, o.price_usd, o.status,
-         o.created_at,
+         o.created_at, p.category, o.customer_fields, p.required_fields,
          EXISTS (SELECT 1 FROM deliverables d WHERE d.order_id = o.id) AS has_deliverable
   FROM orders o
   JOIN products p ON p.id = o.product_id
   LEFT JOIN invoices i ON i.order_id = o.id`;
 
 async function loadOrderView(order: OrderRow) {
-  const [{ rows: invoices }, { rows: deliverables }, { rows: refunds }, { rows: claims }] = await Promise.all([
+  const [{ rows: invoices }, { rows: deliverables }, { rows: refunds }, { rows: claims }, { rows: aliases }] = await Promise.all([
     db.query(
       `SELECT asset, amount, pay_to, payment_ref, expires_at, tx_hash, confirmations, status,
               received, payer_address
@@ -121,6 +146,10 @@ async function loadOrderView(order: OrderRow) {
        FROM payment_claims WHERE order_id = $1 ORDER BY created_at DESC`,
       [order.id],
     ),
+    db.query<{ id: string; field: string; value: string; revoked_at: Date | null }>(
+      "SELECT id, field, value, revoked_at FROM aliases WHERE order_id = $1 ORDER BY field",
+      [order.id],
+    ),
   ]);
   return {
     id: order.id,
@@ -129,6 +158,10 @@ async function loadOrderView(order: OrderRow) {
     price_usd: order.price_usd,
     status: order.status,
     created_at: order.created_at,
+    category: order.category,
+    required_fields: order.required_fields,
+    customer_fields: order.customer_fields ? decryptJson<Record<string, string>>(order.customer_fields, encryptionKey) : {},
+    aliases: aliases.map((a) => ({ id: a.id, field: a.field, value: a.value, revoked_at: a.revoked_at })),
     invoice: invoices[0] ?? null,
     refunds,
     payment_claims: claims,

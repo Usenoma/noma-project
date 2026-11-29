@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { useAccount, useSignMessage } from "wagmi";
-import { createOrder, getProduct, previewAliases } from "@/lib/api";
+import { createOrder, getProduct } from "@/lib/api";
 import { categoryLabel, specLine, usd } from "@/lib/format";
 import { FEATURES } from "@/lib/features";
 import type { AliasPreview, CreateOrderResponse, PayAsset } from "@/lib/types";
@@ -104,24 +104,22 @@ export function CheckoutFlow() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      // Ghost Checkout (gated): the supplier receives per-order aliases, not the buyer's details.
-      let sendFields = fields;
-      if (FEATURES.ghostCheckout && ghostMode) {
-        const preview = await previewAliases(product!.id, fields);
-        sendFields = preview.fields;
-        setAliases(preview.aliases);
-      }
+      // Ghost Checkout (gated): the backend generates the per-order aliases server-side, so the
+      // supplier only ever sees aliased values. Send the real fields + the flag; show the mapping
+      // from the response.
       const res = await createOrder({
         product_id: product!.id,
-        fields: sendFields,
+        fields,
         pay_asset: payAsset,
         wallet: attachWallet && address ? address : undefined,
         walletAuth:
           attachWallet && address
             ? await attachProof(address)
             : undefined,
+        aliased: FEATURES.ghostCheckout && ghostMode,
       });
       setCreated(res);
+      setAliases(res.aliases);
       writeOrderKey(res.order_key);
       if (remember) rememberOrder(res.order_id, res.order_key);
       // Keep the buyer on the invoice, but make the address bar a valid order URL: a refresh

@@ -111,6 +111,18 @@ function CapsuleInner() {
             One order per item. Save each order key; pay each invoice to receive that item.
           </p>
         </div>
+        {result.failed.length > 0 ? (
+          <div className="border-l-2 border-warn bg-bg-raised px-4 py-3">
+            <div className="font-mono text-[0.7rem] tracking-widest text-warn uppercase">
+              could not be ordered
+            </div>
+            {result.failed.map((f) => (
+              <p key={f.item} className="mt-1 text-sm text-ink-dim">
+                {f.item} — {f.reason}
+              </p>
+            ))}
+          </div>
+        ) : null}
         {result.orders.map((o) => (
           <div key={o.order_id} className="border border-line bg-bg-raised p-4">
             <div className="flex items-baseline justify-between gap-4">
@@ -146,6 +158,9 @@ function CapsuleInner() {
           each item is its own order with its own invoice. a failed item refunds only itself; the
           other items stay.
         </p>
+        <Link href={`/capsules/group/${result.group_id}`} className="font-mono text-sm text-accent hover:underline">
+          capsule status page →
+        </Link>
         <Link href="/capsules" className="font-mono text-sm text-accent hover:underline">
           ← all capsules
         </Link>

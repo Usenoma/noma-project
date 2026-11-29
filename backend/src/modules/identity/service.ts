@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { db } from "../../db/pool.js";
 import { notFound } from "../../lib/errors.js";
 import type { RequiredField } from "../../suppliers/types.js";
 import { getProduct } from "../catalog/service.js";
@@ -50,4 +51,13 @@ export async function previewAliases(
   const product = await getProduct(productId);
   if (!product) throw notFound("product");
   return aliasValues(product.required_fields, fields, randomBytes(3).toString("hex"));
+}
+
+/** Retire an alias that belongs to this order. Idempotent: an already-revoked alias is a no-op. */
+export async function revokeAlias(aliasId: string, orderId: string): Promise<void> {
+  const { rowCount } = await db.query(
+    "UPDATE aliases SET revoked_at = now() WHERE id = $1 AND order_id = $2",
+    [aliasId, orderId],
+  );
+  if (rowCount === 0) throw notFound("alias");
 }

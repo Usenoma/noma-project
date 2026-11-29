@@ -111,6 +111,13 @@ export interface Deliverable {
   created_at: string;
 }
 
+export interface OrderAlias {
+  id: string;
+  field: string;
+  value: string;
+  revoked_at: string | null;
+}
+
 export interface OrderView {
   id: string;
   product_id: string;
@@ -118,6 +125,10 @@ export interface OrderView {
   price_usd: string;
   status: OrderStatus;
   created_at: string;
+  category: string;
+  required_fields: RequiredField[];
+  customer_fields: Record<string, string>;
+  aliases: OrderAlias[];
   invoice: Invoice | null;
   refunds: Refund[];
   payment_claims: PaymentClaim[];
@@ -128,6 +139,7 @@ export interface CreateOrderResponse {
   order_id: string;
   order_key: string;
   invoice: CreatedInvoice;
+  aliases: AliasPreview[];
 }
 
 export interface OrderSummary {
@@ -376,6 +388,17 @@ export interface CapsuleOrderResult {
     order_key: string;
     item: string;
     invoice: CreatedInvoice;
+  }[];
+  failed: { item: string; reason: string }[];
+}
+
+export interface CapsuleGroupView {
+  group_id: string;
+  items: {
+    item: string;
+    order_id: string;
+    status: string;
+    price_usd: string;
   }[];
 }
 

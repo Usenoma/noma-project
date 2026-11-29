@@ -16,6 +16,7 @@ const createBody = z.object({
     .string()
     .regex(/^0x[0-9a-fA-F]{40}$/)
     .optional(),
+  aliased: z.boolean().optional(),
 });
 
 const sessionBody = z.object({
@@ -69,6 +70,7 @@ export async function orderRoutes(app: FastifyInstance) {
       fields: body.fields,
       payAsset: body.pay_asset,
       wallet,
+      aliased: body.aliased,
     });
     // order_key is returned exactly once; only its hash is stored
     return reply.status(201).send({ order_id: orderId, order_key: orderKey, invoice });

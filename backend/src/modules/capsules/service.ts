@@ -88,15 +88,16 @@ export interface CapsuleOrder {
 
 /**
  * Buy the outcome: creates one order per item (one click, one order per included service).
- * Each order carries its own invoice; the buyer pays them individually. An item that fails only
- * affects its own order — the rest of the capsule stands. group_id ties the orders of one purchase.
+ * Each order carries its own invoice; the buyer pays them individually. An item that fails does
+ * not stop the rest — every created order is reported, and failed items are listed with their
+ * reason so nothing is silently orphaned. group_id ties the orders of one purchase.
  */
 export async function buyCapsule(
   slug: string,
   fields: Record<string, string>,
   payAsset: PayAsset,
   wallet?: string,
-): Promise<{ slug: string; group_id: string; orders: CapsuleOrder[] }> {
+): Promise<{ slug: string; group_id: string; orders: CapsuleOrder[]; failed: { item: string; reason: string }[] }> {
   const capsule = await getCapsule(slug);
   if (!capsule.available) throw badRequest("capsule unavailable");
   const { rows: capsuleIds } = await db.query<{ id: string }>(
@@ -108,19 +109,48 @@ export async function buyCapsule(
 
   const groupId = randomUUID();
   const orders: CapsuleOrder[] = [];
+  const failed: { item: string; reason: string }[] = [];
   for (const item of capsule.items) {
-    const { orderId, orderKey, invoice } = await createOrder({
-      productId: item.product!.id,
-      fields,
-      payAsset,
-      wallet,
-    });
-    await db.query("INSERT INTO capsule_orders (capsule_id, order_id, group_id) VALUES ($1, $2, $3)", [
-      capsuleId,
-      orderId,
-      groupId,
-    ]);
-    orders.push({ order_id: orderId, order_key: orderKey, item: item.title, invoice });
+    try {
+      const { orderId, orderKey, invoice } = await createOrder({
+        productId: item.product!.id,
+        fields,
+        payAsset,
+        wallet,
+      });
+      await db.query("INSERT INTO capsule_orders (capsule_id, order_id, group_id) VALUES ($1, $2, $3)", [
+        capsuleId,
+        orderId,
+        groupId,
+      ]);
+      orders.push({ order_id: orderId, order_key: orderKey, item: item.title, invoice });
+    } catch (err) {
+      failed.push({ item: item.title, reason: err instanceof Error ? err.message : "order creation failed" });
+    }
   }
-  return { slug: capsule.slug, group_id: groupId, orders };
+  if (orders.length === 0) throw badRequest(`no capsule item could be ordered: ${failed[0]?.reason ?? "unknown"}`);
+  return { slug: capsule.slug, group_id: groupId, orders, failed };
+}
+
+export interface CapsuleGroupItem {
+  item: string;
+  order_id: string;
+  status: string;
+  price_usd: string;
+}
+
+/** Post-purchase state: every order of one capsule purchase, with its live status. */
+export async function getCapsuleGroup(groupId: string): Promise<{ group_id: string; items: CapsuleGroupItem[] }> {
+  const { rows } = await db.query<CapsuleGroupItem>(
+    `SELECT ci.title AS item, co.order_id, o.status, o.price_usd
+     FROM capsule_orders co
+     JOIN orders o ON o.id = co.order_id
+     JOIN products p ON p.id = o.product_id
+     JOIN capsule_items ci ON ci.capsule_id = co.capsule_id AND ci.category = p.category
+     WHERE co.group_id = $1
+     ORDER BY ci.position, co.created_at`,
+    [groupId],
+  );
+  if (rows.length === 0) throw notFound("capsule group");
+  return { group_id: groupId, items: rows };
 }

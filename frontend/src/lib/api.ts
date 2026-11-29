@@ -3,6 +3,7 @@ import type {
   AgentChatResponse,
   AliasPreviewResult,
   Capsule,
+  CapsuleGroupView,
   CapsuleOrderResult,
   Category,
   CollectionResult,
@@ -122,6 +123,7 @@ export async function createOrder(input: {
   pay_asset: PayAsset;
   wallet?: string;
   walletAuth?: { token?: string; address?: string; signature?: string; timestamp?: string | number };
+  aliased?: boolean;
 }): Promise<CreateOrderResponse> {
   const headers: Record<string, string> = {};
   if (input.walletAuth?.token) {
@@ -138,6 +140,7 @@ export async function createOrder(input: {
       fields: input.fields,
       pay_asset: input.pay_asset,
       wallet: input.wallet,
+      aliased: input.aliased,
     }),
     headers,
   });
@@ -152,6 +155,18 @@ export async function getOrder(
   if (orderKey) headers["x-order-key"] = orderKey;
   if (walletToken) headers.authorization = `Bearer ${walletToken}`;
   return req(`/orders/${id}`, { headers });
+}
+
+export async function revokeAlias(
+  aliasId: string,
+  orderId: string,
+  orderKey: string,
+): Promise<void> {
+  return req(`/identity/aliases/${aliasId}/revoke`, {
+    method: "POST",
+    body: JSON.stringify({ order_id: orderId }),
+    headers: { "x-order-key": orderKey },
+  });
 }
 
 export async function createPaymentClaim(
@@ -273,6 +288,10 @@ export async function buyCapsule(
     body: JSON.stringify({ fields, pay_asset: payAsset, wallet: walletAuth?.wallet }),
     headers,
   });
+}
+
+export async function getCapsuleGroup(groupId: string): Promise<CapsuleGroupView> {
+  return req(`/capsules/group/${groupId}`);
 }
 
 export async function getSubscriptions(

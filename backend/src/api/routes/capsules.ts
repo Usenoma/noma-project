@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { buyCapsule, getCapsule, listCapsules } from "../../modules/capsules/service.js";
+import { buyCapsule, getCapsule, getCapsuleGroup, listCapsules } from "../../modules/capsules/service.js";
 import { badRequest, unauthorized } from "../../lib/errors.js";
 import { walletFromHeaders } from "../../lib/walletRequest.js";
 
@@ -30,6 +30,13 @@ export async function capsuleRoutes(app: FastifyInstance) {
     if (!enabled()) throw badRequest("capsules are not enabled");
     const { slug } = slugParam.parse(req.params);
     return getCapsule(slug);
+  });
+
+  // Post-purchase capsule state: every order of one purchase with its live status.
+  app.get("/capsules/group/:groupId", async (req) => {
+    if (!enabled()) throw badRequest("capsules are not enabled");
+    const { groupId } = z.object({ groupId: z.string().uuid() }).parse(req.params);
+    return getCapsuleGroup(groupId);
   });
 
   app.post("/capsules/:slug/orders", async (req, reply) => {
