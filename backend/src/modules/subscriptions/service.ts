@@ -34,6 +34,7 @@ export function recommend(s: SubscriptionRow, now = Date.now()): string | null {
   if (s.renewal_at) {
     const daysLeft = Math.ceil((new Date(s.renewal_at).getTime() - now) / DAY);
     if (daysLeft >= 0 && daysLeft <= 3) return `renews in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`;
+    if (daysLeft < 0) return `renewal due ${-daysLeft} day${-daysLeft === 1 ? "" : "s"} ago`;
   }
   return null;
 }
