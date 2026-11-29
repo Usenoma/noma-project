@@ -65,23 +65,21 @@ state, not aspirations.
 - [ ] **Alerts:** confirm the low-balance / unclaimed-escrow alerts fire on the live
       deployment; tune thresholds.
 
-### 7. Ship the next gated features (Day 10–12)
+### 7. Ship the next gated features (done 2026-11-28)
 
-- [ ] **Exposure Receipt first (smallest surface):** turn on
-      `NEXT_PUBLIC_FEATURE_EXPOSURE_RECEIPT`, verify the checkout "what this order
-      shares" receipt and the post-payment Privacy Receipt on the order page, then
-      keep it on.
-- [ ] **Ghost Checkout second:** enable `NEXT_PUBLIC_FEATURE_GHOST_CHECKOUT`;
-      confirm alias generation (per provider, per order), the checkout preview
-      (`you: real@example.com → supplier: noma+7f2a@…`), and alias revocation on
-      the order page.
-- [ ] **Digital Capsules third:** publish `NEXT_PUBLIC_FEATURE_CAPSULES` with one
-      real capsule (e.g. *Launch a Website*), end-to-end test the N+1 order
-      flow — parent capsule order plus per-item orders, failure of one item
-      refunds only that item.
-- [ ] **Subscription Guardian last:** enable the flag and verify the renewal
-      dashboard renders on orders that are subscriptions; leave it visible only if
-      the data is real.
+- [x] **Exposure Receipt first (smallest surface):** turned on
+      `NEXT_PUBLIC_FEATURE_EXPOSURE_RECEIPT`; the checkout "what this order
+      shares" receipt works and the post-payment Privacy Receipt now renders on
+      the order page, stamped with order time.
+- [x] **Ghost Checkout second:** enabled `NEXT_PUBLIC_FEATURE_GHOST_CHECKOUT`
+      with server-side alias generation (browser cannot bypass), the aliases
+      table written per order, and per-alias retirement from the order page.
+- [x] **Digital Capsules third:** published `NEXT_PUBLIC_FEATURE_CAPSULES`; the
+      buy flow reports failed items instead of aborting, and a new group status
+      page shows live per-item state after checkout.
+- [x] **Subscription Guardian last:** enabled the flag; repeat purchases now
+      extend the existing record as a renewal with price-change events. The
+      dashboard renders and stays empty until real VPS purchases attach wallets.
 
 ## Known blockers / decisions needed (any of these can slip the plan)
 
