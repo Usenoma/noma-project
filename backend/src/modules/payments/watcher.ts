@@ -77,7 +77,34 @@ const ethPayKey = (id: string) => `payment:eth:found:${id}`;
  * records the last block checked, so each pass reads only new blocks instead of re-reading the whole
  * window from the invoice's creation block. The first matching payment is cached with its block so
  * confirmations keep counting up after the payment block has scrolled past the scan window.
+ *
+ * A pass is bounded (MAX_SCAN_BLOCKS_PER_PASS, fetched in parallel chunks) so a long RPC outage can
+ * never wedge the pass: the cursor advances by the scanned slice and the next pass continues. The
+ * health monitor counts a pass as done only when this returns.
  */
+const MAX_SCAN_BLOCKS_PER_PASS = 2_000n;
+const SCAN_CHUNK = 20;
+
+async function scanBlocks(fromBlock: bigint, endBlock: bigint, match: (value: bigint, from: string, txHash: string, block: bigint) => boolean): Promise<Payment | null> {
+  const to = paymentAddress().toLowerCase();
+  let b = fromBlock;
+  while (b <= endBlock) {
+    const upper = b + BigInt(SCAN_CHUNK) - 1n > endBlock ? endBlock : b + BigInt(SCAN_CHUNK) - 1n;
+    const blockNumbers: bigint[] = [];
+    for (let n = b; n <= upper; n++) blockNumbers.push(n);
+    const blocks = await Promise.all(blockNumbers.map((n) => chain().getBlock({ blockNumber: n, includeTransactions: true })));
+    for (const block of blocks) {
+      for (const t of block.transactions) {
+        if (t.to?.toLowerCase() === to && match(t.value, t.from, t.hash, block.number!)) {
+          return { received: t.value, payer: t.from, txHash: t.hash, block: block.number! };
+        }
+      }
+    }
+    b = upper + 1n;
+  }
+  return null;
+}
+
 async function ethPayment(inv: WatchedInvoice, amount: bigint, head: bigint): Promise<Payment | null> {
   const cached = await redis.get(ethPayKey(inv.id));
   if (cached) {
@@ -89,20 +116,12 @@ async function ethPayment(inv: WatchedInvoice, amount: bigint, head: bigint): Pr
   const from = cursor !== null ? BigInt(cursor) + 1n : inv.start_block !== null ? BigInt(inv.start_block) : head;
   if (from > head) return null;
 
-  const to = paymentAddress().toLowerCase();
-  let found: Payment | null = null;
-  for (let b = from; b <= head; b++) {
-    const block = await chain().getBlock({ blockNumber: b, includeTransactions: true });
-    for (const t of block.transactions) {
-      if (t.to?.toLowerCase() === to && t.value === amount) {
-        found = { received: t.value, payer: t.from, txHash: t.hash, block: b };
-        break;
-      }
-    }
-    if (found) break;
-  }
+  const end = from + MAX_SCAN_BLOCKS_PER_PASS - 1n > head ? head : from + MAX_SCAN_BLOCKS_PER_PASS - 1n;
+  const found = await scanBlocks(from, end, (value) => value === amount);
 
-  await redis.set(ethScanKey(inv.id), head.toString(), "EX", ETH_SCAN_TTL_SECONDS);
+  // Advance the cursor by the scanned slice even when nothing was found, so the next pass continues
+  // from here instead of re-reading the same window (and so a pass always completes promptly).
+  await redis.set(ethScanKey(inv.id), end.toString(), "EX", ETH_SCAN_TTL_SECONDS);
   if (found) {
     await redis.set(
       ethPayKey(inv.id),
@@ -159,24 +178,9 @@ async function ethUnderpayment(inv: WatchedInvoice, amount: bigint, head: bigint
   const from = cursor !== null ? BigInt(cursor) + 1n : inv.start_block !== null ? BigInt(inv.start_block) : head;
   if (from > head) return null;
 
-  const to = paymentAddress().toLowerCase();
-  let found: Payment | null = null;
-  for (let b = from; b <= head; b++) {
-    const block = await chain().getBlock({ blockNumber: b, includeTransactions: true });
-    for (const t of block.transactions) {
-      if (
-        t.to?.toLowerCase() === to &&
-        t.from.toLowerCase() === wallet &&
-        t.value > 0n &&
-        t.value < amount
-      ) {
-        found = { received: t.value, payer: t.from, txHash: t.hash, block: b };
-        break;
-      }
-    }
-    if (found) break;
-  }
-  await redis.set(ethUnderKey(inv.id), head.toString(), "EX", ETH_SCAN_TTL_SECONDS);
+  const end = from + MAX_SCAN_BLOCKS_PER_PASS - 1n > head ? head : from + MAX_SCAN_BLOCKS_PER_PASS - 1n;
+  const found = await scanBlocks(from, end, (value, sender) => sender.toLowerCase() === wallet && value > 0n && value < amount);
+  await redis.set(ethUnderKey(inv.id), end.toString(), "EX", ETH_SCAN_TTL_SECONDS);
   return found;
 }
 
