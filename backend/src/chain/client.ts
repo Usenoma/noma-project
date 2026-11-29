@@ -16,11 +16,12 @@ let publicClient: PublicClient | undefined;
 
 export function chain(): PublicClient {
   if (!chainConfigured) throw new Error("CHAIN_RPC_URL / CHAIN_ID not configured");
-  // cacheTime 0: watchers must read the current head, not a block number cached for seconds
-  // batch: many view calls (e.g. earned() per reward asset) go out as one JSON-RPC request
+  // cacheTime 0: watchers must read the current head, not a block number cached for seconds.
+  // No batching: the Robinhood Chain RPC rejects JSON-RPC batch arrays with 429, and viem
+  // batches concurrent calls by default; individual calls pass the rate limiter.
   publicClient ??= createPublicClient({
     chain: robinhoodChain,
-    transport: http(config.CHAIN_RPC_URL, { batch: true }),
+    transport: http(config.CHAIN_RPC_URL),
     cacheTime: 0,
   });
   return publicClient;
