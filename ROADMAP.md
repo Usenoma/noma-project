@@ -18,18 +18,21 @@ state, not aspirations.
 - [ ] **README badges/status.** Add a short "status" note to the README so visitors
       see what is live (market, agent, token) vs pending (staking).
 
-### 2. Deploy NomaStaking on Robinhood Chain mainnet (Day 2–3)
+### 2. Deploy NomaStaking on Robinhood Chain mainnet (done 2026-11-29, option A)
 
-- [ ] **Decide the 3 launch parameters** (blocking):
-  - `NOMA_TOKEN` — fixed: `0x7e46d54c56f15feb87b3327ab9fe9214597c1bbd`
-  - `ADMIN` — proposed: a second Safe or hardware wallet (must be ≠ EXECUTOR)
-  - `EXECUTOR` — the Reward Engine Safe (creator-fee recipient + `notifyReward`)
-- [ ] **Deploy via the rehearsed flow** (see `contracts/README.md`): deploy
-      `NomaStaking(noma, admin, safe, 604800, 604800)`, then `addRewardAsset(ZEC)`.
-- [ ] **Wire the backend env**: `NOMA_STAKING_ADDRESS`, keep `STOCK_TOKEN_SOURCE`
-      empty (deferred) until the stock side is decided.
-- [ ] **Verify on-chain**: stake → requestUnstake → withdraw after cooldown,
-      `earned` view, one full `notifyReward` stream claim.
+- [x] **Decide the 3 launch parameters:** `NOMA_TOKEN` = the live Pons token,
+      `ADMIN` and `EXECUTOR` = two generated wallets the owner holds (option A:
+      owner-held EXECUTOR instead of a Safe, for manual top-ups; `rotateExecutor`
+      can move to a Safe later).
+- [x] **Deploy via the rehearsed flow:** broadcast to mainnet from the refund
+      wallet (no roles), tx `0x939a2fb2…` → `NomaStaking = 0x065457a48Eeae1255DAc58375b94812e94753457`.
+      Roles verified on-chain (ADMIN + EXECUTOR both true), cooldown/duration 7d.
+- [x] **Wire the backend env**: `NOMA_STAKING_ADDRESS` set and workers restarted.
+- [x] **Operator scripts:** `scripts/admin-staking.ts` (addRewardAsset /
+      rotateExecutor / setActive) and `scripts/topup-reward.ts` (approve +
+      notifyReward) so rewards can be funded manually.
+- [ ] **Verify on-chain:** full stake → unstake → withdraw cycle with a real
+      reward asset once the ZEC/token decision lands.
 
 ### 3. Staking UI (Day 3–5)
 
