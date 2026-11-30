@@ -60,6 +60,8 @@ const schema = z.object({
   // NomaStaking: only staked $NOMA is eligible for rewards. Durations (seconds) mirror the
   // contract's immutables and are only used for display / methodology.
   NOMA_STAKING_ADDRESS: optionalAddress,
+  // Owner-held EXECUTOR wallet (option A): auto top-up calls notifyReward from this key.
+  REWARD_EXECUTOR_PRIVATE_KEY: optionalString,
   UNSTAKE_COOLDOWN: z.coerce.number().int().positive().default(7 * 24 * 3600),
   REWARD_STREAM_DURATION: z.coerce.number().int().positive().default(7 * 24 * 3600),
 

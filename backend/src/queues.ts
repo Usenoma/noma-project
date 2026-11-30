@@ -11,6 +11,7 @@ export const QUEUE = {
   supplierBalance: "supplier-balance-monitor",
   rewardIndexer: "reward-indexer",
   rewardExecutor: "reward-executor",
+  rewardTopup: "reward-topup",
   health: "health-monitor",
   aiReaper: "ai-reservation-reaper",
 } as const;

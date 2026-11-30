@@ -12,6 +12,7 @@ import { processRefund, type RefundKind } from "../modules/refunds/service.js";
 import { reapStaleReservations } from "../modules/ai/service.js";
 import { advanceCycle, executeDueCycle } from "../modules/rewards/executor.js";
 import { indexRewards } from "../modules/rewards/indexer.js";
+import { autoTopupRewards } from "../modules/rewards/autoTopup.js";
 import { indexStaking } from "../modules/staking/indexer.js";
 import { closeQueues, QUEUE, queue, type QueueName } from "../queues.js";
 import { bullConnection, redis } from "../redis.js";
@@ -86,6 +87,7 @@ const processors: Record<QueueName, Processor> = {
     await indexRewards();
     await markRun("reward-indexer");
   },
+  [QUEUE.rewardTopup]: autoTopupRewards,
   [QUEUE.rewardExecutor]: async (job: Job<{ cycleId?: number }>) =>
     job.data.cycleId ? advanceCycle(job.data.cycleId) : executeDueCycle(),
   // stale pollers, stuck RPC head, fulfillment failure rate
@@ -105,6 +107,7 @@ const schedules: { queue: QueueName; everyMs: number; needsChain?: boolean }[] =
   { queue: QUEUE.resourceExpiry, everyMs: 10 * 60_000 },
   { queue: QUEUE.paymentWatcher, everyMs: 10_000, needsChain: true },
   { queue: QUEUE.rewardIndexer, everyMs: 5_000, needsChain: true },
+  { queue: QUEUE.rewardTopup, everyMs: 15_000, needsChain: true },
   { queue: QUEUE.rewardExecutor, everyMs: 60_000, needsChain: true },
   { queue: QUEUE.health, everyMs: 60_000 },
   { queue: QUEUE.aiReaper, everyMs: 5 * 60_000 },
