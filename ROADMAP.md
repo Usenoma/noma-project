@@ -34,15 +34,14 @@ state, not aspirations.
 - [ ] **Verify on-chain:** full stake → unstake → withdraw cycle with a real
       reward asset once the ZEC/token decision lands.
 
-### 3. Staking UI (Day 3–5)
+### 3. Staking UI (done 2026-11-29)
 
-- [ ] **Rewards page panel** becomes live (already gated on
-      `NOMA_STAKING_ADDRESS` + `NOMA_TOKEN_ADDRESS`): show balance, allowance,
-      stake amount input, cooldown countdown, claimable per asset.
-- [ ] **Wallet lookup** already reads `earned`/`totalClaimed`; verify it renders
-      with the real deployed contract.
-- [ ] **Copy:** the launch-time "staking is not live yet" text is replaced by the
-      real panel everywhere it appears.
+- [x] **Rewards page panel** became live once the deployed contract address was
+      set: shows balance, allowance, stake input, cooldown and claimable assets.
+- [x] **Wallet lookup** verified against the real deployed contract (staked,
+      claimable and total_claimed populated after the live stake/claim run).
+- [x] **Copy:** the launch-time "staking is not live yet" text is gone; the page
+      renders "connect wallet to stake".
 
 ### 4. First reward cycle rehearsal (Day 5–7)
 
