@@ -66,6 +66,16 @@ export async function autoTopupRewards(): Promise<void> {
       }
       if (received === 0n) continue;
 
+      // notifyReward pulls the tokens via safeTransferFrom: the executor must approve the
+      // staking contract for at least the received amount.
+      const approveHash = await executorWallet.writeContract({
+        address: asset,
+        abi: erc20Abi,
+        functionName: "approve",
+        args: [staking, received],
+      });
+      await client.waitForTransactionReceipt({ hash: approveHash });
+
       const hash = await executorWallet.writeContract({
         address: staking,
         abi: nomaStakingAbi,
