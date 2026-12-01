@@ -23,8 +23,9 @@ export function StakingPanel() {
           staking
         </div>
         <p className="p-4 text-sm text-ink-dim">
-          Staking launches with $NOMA. Staked $NOMA earns the weekly ZEC and Stock of the Week —
-          stake, unstake (7-day cooldown) and claim anytime. Not live yet.
+          Staking earns the weekly ZEC and Stock of the Week — stake, unstake (7-day cooldown) and
+          claim anytime. Temporarily unavailable while the staking contract address is being
+          configured.
         </p>
       </div>
     );

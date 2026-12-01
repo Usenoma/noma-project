@@ -9,14 +9,11 @@ state, not aspirations.
 
 ### 1. Launch polish (Day 1)
 
-- [ ] **Explorer links.** Set `NEXT_PUBLIC_EXPLORER_URL` (Robinhood Chain explorer)
-      and confirm `TxLink` renders clickable tx hashes on the Rewards page. Currently
-      tx hashes are plain text.
-- [ ] **Creator-tax copy fix.** Site/docs still say "1% creator tax"; the live Pons
-      launch is 2.25% (225 bps, verified on-chain via the Pons API). Update homepage,
-      docs §10, and `/token` so the public number matches reality.
-- [ ] **README badges/status.** Add a short "status" note to the README so visitors
-      see what is live (market, agent, token) vs pending (staking).
+- [x] **Explorer links.** `NEXT_PUBLIC_EXPLORER_URL` = Blockscout; TxLink renders
+      clickable tx hashes.
+- [x] **Creator-tax copy fix.** Site/docs now say 2.25% (the live Pons value).
+- [x] **README badges/status.** The README has a Status section (market, agent,
+      token live; staking deployed on mainnet).
 
 ### 2. Deploy NomaStaking on Robinhood Chain mainnet (done 2026-11-29, option A)
 

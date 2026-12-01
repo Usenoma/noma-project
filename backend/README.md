@@ -80,9 +80,10 @@ from `GET /admin/webhooks` in their console. The URL contains a secret: treat it
 
 Full list with what blocks each item: `../backend.md` §14.
 
-- Automated 50/50 swap proposals (DEX routing on Robinhood Chain); today the Safe owners swap and an admin
-  records it via `POST /admin/cycles/:id/acquisitions`. A RewardVault contract may later replace the Safe.
-- $NOMA is not launched on Pons yet and NomaStaking is not deployed, so rewards/lookup/collection
-  return empty data until then.
+- Automated 50/50 swap proposals (DEX routing on Robinhood Chain); today the operator funds the
+  reward stream manually (auto top-up worker) or records swaps via `POST /admin/cycles/:id/acquisitions`.
+  A RewardVault contract may later replace the Safe.
+- $NOMA trades on Pons and NomaStaking is deployed on mainnet; the Stock side of rewards stays
+  ZEC-only until a stock token source is chosen.
 - eSIM sales are blocked while the eSIM Access supplier float is empty (the adapter answers "out of stock").
 - IPRoyal residential traffic only (static ISP/datacenter proxies not offered).
